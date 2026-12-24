@@ -3,165 +3,267 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>友達人数推定診断｜愛知県版</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>友達人数推定AI｜愛知県版</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 20px;
-  background: linear-gradient(135deg,#e0f2fe,#fce7f3);
-  font-family: sans-serif;
-  color: #263247;
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;
+ background:linear-gradient(135deg,#e0e7ff,#fce7f3);
+ font-family:system-ui,sans-serif;color:#263247
 }
-.container {
-  max-width: 550px;
-  margin: 25px auto;
-  background: white;
-  padding: 25px;
-  border-radius: 22px;
-  box-shadow: 0 8px 25px #0001;
+main{
+ max-width:650px;margin:20px auto;background:white;
+ padding:24px;border-radius:22px;
+ box-shadow:0 8px 30px #0001
 }
-h1 { text-align: center; font-size: 25px; }
-.sub { text-align: center; color: #64748b; font-size: 14px; }
-.name {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 13px 5px;
-  border-bottom: 1px solid #eee;
+h1{text-align:center;font-size:25px}
+.sub{text-align:center;color:#64748b;font-size:13px}
+.intro{background:#eef2ff;padding:14px;border-radius:12px;line-height:1.7}
+.name{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:12px 0;border-bottom:1px solid #eee;gap:8px
 }
-.name button {
-  border: 0;
-  padding: 9px 17px;
-  border-radius: 20px;
-  background: #e2e8f0;
-  font-weight: bold;
-  cursor: pointer;
+.name strong{min-width:65px}
+.answers{display:flex;gap:5px}
+.answers button{
+ border:0;border-radius:9px;padding:9px 10px;
+ background:#f1f5f9;color:#334155;font-size:12px;
+ cursor:pointer
 }
-.name button.active {
-  background: #6366f1;
-  color: white;
+.answers button.yes.active{background:#2563eb;color:white}
+.answers button.no.active{background:#e11d48;color:white}
+.answers button.unknown.active{background:#64748b;color:white}
+.primary{
+ width:100%;padding:16px;margin-top:22px;
+ border:0;border-radius:13px;background:#4f46e5;
+ color:white;font-size:17px;font-weight:bold;cursor:pointer
 }
-.primary {
-  width: 100%;
-  margin-top: 25px;
-  padding: 16px;
-  border: 0;
-  border-radius: 14px;
-  background: #6366f1;
-  color: white;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
+.secondary{
+ width:100%;padding:12px;margin-top:9px;
+ border:1px solid #ddd;border-radius:12px;
+ background:white;cursor:pointer
 }
-#result {
-  display: none;
-  margin-top: 25px;
-  padding: 20px;
-  border-radius: 15px;
-  background: #eef2ff;
-  text-align: center;
+#result{
+ display:none;margin-top:24px;padding:20px;
+ background:#eef2ff;border-radius:16px;text-align:center
 }
-.number {
-  font-size: 45px;
-  font-weight: bold;
-  color: #4f46e5;
-}
-.note {
-  font-size: 12px;
-  color: #64748b;
-  line-height: 1.7;
-  margin-top: 20px;
-}
+.big{font-size:48px;font-weight:800;color:#4f46e5}
+.range{font-size:19px;font-weight:bold}
+.bar{height:12px;background:#ddd;border-radius:20px;overflow:hidden}
+.bar div{height:100%;background:#6366f1;width:0}
+.small{font-size:12px;color:#64748b;line-height:1.7}
+.section{margin-top:25px;font-weight:bold}
 </style>
 </head>
 <body>
-<div class="container">
-<h1>👥 友達人数推定診断</h1>
-<p class="sub">愛知県版｜苗字から友達の人数を推定！</p>
+<main>
+<h1>👥 友達人数推定AI</h1>
+<p class="sub">愛知県版｜苗字の出現確率から人数を推定</p>
 
-<p>あなたの友達にいる苗字を選択してください。</p>
+<div class="intro">
+<b>診断方法</b><br>
+あなたの友達にいる苗字を選択してください。
+愛知県の苗字人口データをもとに、友達の総人数を確率モデルで推定します。
+</div>
+
+<p id="progress">回答済み：10 / 27</p>
 <div id="names"></div>
 
-<button class="primary" onclick="calculate()">診断する！</button>
+<button class="primary" onclick="calculate()">人数を推定する！</button>
+<button class="secondary" onclick="resetAnswers()">回答をリセット</button>
 
 <div id="result">
-  <p>あなたの推定友達人数は...</p>
-  <div class="number" id="number"></div>
-  <p id="message"></p>
+ <p>あなたの推定友達人数</p>
+ <div class="big" id="estimate">--人</div>
+ <p>推定人数の90%範囲</p>
+ <div class="range" id="interval">--</div>
+ <hr>
+ <p>最も可能性が高い人数</p>
+ <b id="best">--人</b>
+ <p>回答状況</p>
+ <div class="bar"><div id="bar"></div></div>
+ <p id="status"></p>
+ <p class="small" id="explanation"></p>
 </div>
 
-<p class="note">
-※この診断は統計的な人数調査ではなく、選択結果をもとにした簡易的な推定ゲームです。実際の友達人数を正確に予測するものではありません。
+<p class="small">
+データ出典：名字由来net 愛知県名字ランキング。
+掲載人数は推計値です。<br>
+<a href="https://www2.myoji-yurai.net/sp/prefectureRanking.htm?pref=23" target="_blank">データの出典を見る</a>
+<br><br>
+このモデルは、友達が愛知県の人口分布から独立に選ばれるという仮定を置いた近似モデルです。実際の友達関係には地域や学校などの偏りがあるため、結果は参考値です。
 </p>
-</div>
+</main>
 
 <script>
-const surnames = [
-"佐藤","鈴木","高橋","田中","伊藤",
-"渡辺","山本","中村","小林","加藤",
-"吉田","山田","斎藤","山口","松本",
-"井上","木村","林","清水","森",
-"池田","橋本","阿部","石川","山崎",
-"中島","前田","藤田","後藤","岡田"
+// 愛知県の名字人口（概数）
+const population = 7400000;
+
+const data = [
+["鈴木",197000],
+["加藤",172000],
+["伊藤",158000],
+["山田",90200],
+["近藤",77000],
+["山本",76200],
+["佐藤",70600],
+["田中",62300],
+["渡辺",57700],
+["水野",55500],
+["中村",54000],
+["杉浦",53800],
+["林",53700],
+["小林",47700],
+["石川",46100],
+["竹内",44100],
+["森",43900],
+["吉田",43400],
+["高橋",41700],
+["後藤",40000],
+["柴田",39800],
+["山口",39300],
+["安藤",38000],
+["服部",37600],
+["神谷",36400],
+["長谷川",34400],
+["太田",32500]
 ];
 
-const data = {};
-surnames.forEach(name => data[name] = null);
+// 最初の10件は以前の回答を反映
+const initial = {
+"佐藤":1,"鈴木":1,"高橋":1,"田中":1,
+"伊藤":1,"渡辺":1,"山本":1,"中村":1,
+"小林":0,"加藤":1
+};
 
-const container = document.getElementById("names");
+let answers = {...initial};
 
-surnames.forEach(name => {
-  const div = document.createElement("div");
-  div.className = "name";
-  div.innerHTML = `
-    <strong>${name}</strong>
-    <div>
-      <button onclick="setAnswer('${name}',true,this)">いる</button>
-      <button onclick="setAnswer('${name}',false,this)">いない</button>
-    </div>
-  `;
-  container.appendChild(div);
-});
+const names = document.getElementById("names");
 
-function setAnswer(name,value,button) {
-  data[name] = value;
-  const buttons = button.parentElement.querySelectorAll("button");
-  buttons.forEach(b => b.classList.remove("active"));
-  button.classList.add("active");
-}
+function render(){
+ names.innerHTML="";
+ data.forEach(([name,count])=>{
+  const value=answers[name];
+  const div=document.createElement("div");
+  div.className="name";
+  const title=document.createElement("strong");
+  title.textContent=name;
+  const buttons=document.createElement("div");
+  buttons.className="answers";
 
-function calculate() {
-  const answered = Object.values(data).filter(v => v !== null).length;
-
-  if(answered === 0) {
-    alert("苗字を1つ以上選択してください！");
-    return;
-  }
-
-  // 簡易推定モデル
-  const yes = Object.values(data).filter(v => v === true).length;
-  const no = Object.values(data).filter(v => v === false).length;
-
-  const ratio = yes / answered;
-
-  // 推定値（仮のモデル）
-  const estimate = Math.round(
-    5 + ratio * 45
-  );
-
-  document.getElementById("number").textContent =
-    estimate + "人";
-
-  document.getElementById("message").textContent =
-    `回答した苗字のうち、${Math.round(ratio*100)}%が友達にいました！`;
-
-  document.getElementById("result").style.display = "block";
-  document.getElementById("result").scrollIntoView({
-    behavior:"smooth"
+  [
+   ["いる",1,"yes"],
+   ["いない",0,"no"],
+   ["不明",-1,"unknown"]
+  ].forEach(([label,v,cls])=>{
+   const btn=document.createElement("button");
+   btn.textContent=label;
+   btn.className=cls+(value===v?" active":"");
+   btn.onclick=()=>{
+    answers[name]=v;
+    render();
+   };
+   buttons.appendChild(btn);
   });
+
+  div.append(title,buttons);
+  names.appendChild(div);
+ });
+ const done=Object.values(answers).filter(v=>v!==-1).length;
+ document.getElementById("progress").textContent=
+ `回答済み：${done} / ${data.length}`;
 }
+function resetAnswers(){
+ answers={};
+ data.forEach(([name])=>answers[name]=-1);
+ render();
+ document.getElementById("result").style.display="none";
+}
+
+// 対数尤度
+function logLikelihood(n,yes,no){
+ let score=0;
+ for(const [,count] of yes){
+  const q=count/population;
+  const p=1-Math.pow(1-q,n);
+  if(p<=0)return -Infinity;
+  score+=Math.log(p);
+ }
+ for(const [,count] of no){
+  const q=count/population;
+  const p=Math.pow(1-q,n);
+  if(p<=0)return -Infinity;
+  score+=Math.log(p);
+ }
+ return score;
+}
+
+function calculate(){
+ const yes=data.filter(([name])=>answers[name]===1);
+ const no=data.filter(([name])=>answers[name]===0);
+ const total=yes.length+no.length;
+
+ if(total<5){
+  alert("最低5種類の苗字に回答してください。");
+  return;
+ }
+ if(yes.length===0){
+  alert("「いる」の回答も必要です。");
+  return;
+ }
+
+ // 1人から1000人までを候補として計算
+ const results=[];
+ for(let n=1;n<=1000;n++){
+  results.push({
+   n,
+   log:logLikelihood(n,yes,no)
+  });
+ }
+
+ // 数値計算を安定させるため最大値を引く
+ const maxLog=Math.max(...results.map(x=>x.log));
+ const weights=results.map(x=>Math.exp(x.log-maxLog));
+ const sum=weights.reduce((a,b)=>a+b,0);
+ const probs=weights.map(w=>w/sum);
+
+ // 事後分布の中央値と90%区間
+ function quantile(q){
+  let cumulative=0;
+  for(let i=0;i<probs.length;i++){
+   cumulative+=probs[i];
+   if(cumulative>=q)return results[i].n;
+  }
+  return 1000;
+ }
+
+ const median=quantile(0.5);
+ const low=quantile(0.05);
+ const high=quantile(0.95);
+
+ const bestIndex=probs.indexOf(Math.max(...probs));
+ const best=results[bestIndex].n;
+
+ const answered=total;
+ const percent=Math.round(answered/data.length*100);
+
+ document.getElementById("estimate").textContent=
+ median+"人";
+ document.getElementById("interval").textContent=
+ `${low}人 ～ ${high}人`;
+ document.getElementById("best").textContent=best+"人";
+ document.getElementById("bar").style.width=percent+"%";
+ document.getElementById("status").textContent=
+ `${answered}種類回答・うち「いる」${yes.length}種類`;
+
+ document.getElementById("explanation").textContent=
+ `回答した苗字のうち「いる」${yes.length}種類、「いない」${no.length}種類を使用しました。候補人数は1～1000人です。推定範囲が広い場合は、さらに苗字を回答すると情報が増えます。`;
+
+ document.getElementById("result").style.display="block";
+ document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+render();
 </script>
 </body>
 </html>
