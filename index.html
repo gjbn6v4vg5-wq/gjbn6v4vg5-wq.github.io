@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>友達人数推定診断｜愛知県版</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  background: linear-gradient(135deg,#e0f2fe,#fce7f3);
+  font-family: sans-serif;
+  color: #263247;
+}
+.container {
+  max-width: 550px;
+  margin: 25px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 22px;
+  box-shadow: 0 8px 25px #0001;
+}
+h1 { text-align: center; font-size: 25px; }
+.sub { text-align: center; color: #64748b; font-size: 14px; }
+.name {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 5px;
+  border-bottom: 1px solid #eee;
+}
+.name button {
+  border: 0;
+  padding: 9px 17px;
+  border-radius: 20px;
+  background: #e2e8f0;
+  font-weight: bold;
+  cursor: pointer;
+}
+.name button.active {
+  background: #6366f1;
+  color: white;
+}
+.primary {
+  width: 100%;
+  margin-top: 25px;
+  padding: 16px;
+  border: 0;
+  border-radius: 14px;
+  background: #6366f1;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#result {
+  display: none;
+  margin-top: 25px;
+  padding: 20px;
+  border-radius: 15px;
+  background: #eef2ff;
+  text-align: center;
+}
+.number {
+  font-size: 45px;
+  font-weight: bold;
+  color: #4f46e5;
+}
+.note {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.7;
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>👥 友達人数推定診断</h1>
+<p class="sub">愛知県版｜苗字から友達の人数を推定！</p>
+
+<p>あなたの友達にいる苗字を選択してください。</p>
+<div id="names"></div>
+
+<button class="primary" onclick="calculate()">診断する！</button>
+
+<div id="result">
+  <p>あなたの推定友達人数は...</p>
+  <div class="number" id="number"></div>
+  <p id="message"></p>
+</div>
+
+<p class="note">
+※この診断は統計的な人数調査ではなく、選択結果をもとにした簡易的な推定ゲームです。実際の友達人数を正確に予測するものではありません。
+</p>
+</div>
+
+<script>
+const surnames = [
+"佐藤","鈴木","高橋","田中","伊藤",
+"渡辺","山本","中村","小林","加藤",
+"吉田","山田","斎藤","山口","松本",
+"井上","木村","林","清水","森",
+"池田","橋本","阿部","石川","山崎",
+"中島","前田","藤田","後藤","岡田"
+];
+
+const data = {};
+surnames.forEach(name => data[name] = null);
+
+const container = document.getElementById("names");
+
+surnames.forEach(name => {
+  const div = document.createElement("div");
+  div.className = "name";
+  div.innerHTML = `
+    <strong>${name}</strong>
+    <div>
+      <button onclick="setAnswer('${name}',true,this)">いる</button>
+      <button onclick="setAnswer('${name}',false,this)">いない</button>
+    </div>
+  `;
+  container.appendChild(div);
+});
+
+function setAnswer(name,value,button) {
+  data[name] = value;
+  const buttons = button.parentElement.querySelectorAll("button");
+  buttons.forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+}
+
+function calculate() {
+  const answered = Object.values(data).filter(v => v !== null).length;
+
+  if(answered === 0) {
+    alert("苗字を1つ以上選択してください！");
+    return;
+  }
+
+  // 簡易推定モデル
+  const yes = Object.values(data).filter(v => v === true).length;
+  const no = Object.values(data).filter(v => v === false).length;
+
+  const ratio = yes / answered;
+
+  // 推定値（仮のモデル）
+  const estimate = Math.round(
+    5 + ratio * 45
+  );
+
+  document.getElementById("number").textContent =
+    estimate + "人";
+
+  document.getElementById("message").textContent =
+    `回答した苗字のうち、${Math.round(ratio*100)}%が友達にいました！`;
+
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+</script>
+</body>
+</html>
